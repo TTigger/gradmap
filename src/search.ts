@@ -33,6 +33,7 @@ export const TYPE_WORDS: Record<EventType, string[]> = {
   venue: ["試場", "考場", "試場分配"],
   exam: ["考試", "筆試", "考試日期", "考試日"],
   result: ["放榜", "榜單", "錄取名單", "公告錄取"],
+  score: ["成績單", "成績通知單", "寄成績單", "成績查詢"],
   regrade: ["複查", "成績複查"],
   enroll: ["報到", "註冊", "錄取報到"],
   waitlist: ["備取", "遞補", "備取報到"],

@@ -1,6 +1,6 @@
 export type EventType =
   | "register" | "payment" | "upload" | "admit_card" | "venue"
-  | "exam" | "result" | "regrade" | "enroll" | "waitlist" | "other";
+  | "exam" | "result" | "score" | "regrade" | "enroll" | "waitlist" | "other";
 
 export interface ScheduleEvent {
   type: EventType;

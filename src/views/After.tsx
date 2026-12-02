@@ -3,7 +3,7 @@ import type { Data, School } from "../types";
 import { TYPE_META, fmtWhen, toDate, type Sel, srcLabel } from "../lib";
 import { useCopyLink, linkVerb } from "../useCopyLink";
 
-const TYPES = ["result", "regrade", "enroll", "waitlist"] as const;
+const TYPES = ["result", "score", "regrade", "enroll", "waitlist"] as const;
 
 /** 放榜後：各校放榜、報到、備取遞補的日期與規則 */
 export default function After({ data, now, sel }: { data: Data; now: Date; sel: Sel }) {

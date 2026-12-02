@@ -23,6 +23,7 @@ schedule:
   - { type: exam, start: "2027-01-26", label: 筆試, src: "p2 / i" }
   - { type: result, start: "2027-03-18", label: 放榜（資工屬第二階段放榜）, src: "p6 / v",
       note: 全校日程寫第一階段 2/25、第二階段 3/18；一覽表中資工系勾在 3/18 }
+  - { type: score, end: "2027-03-19", label: 寄出成績單（第二階段放榜系所）, note: 3/18 起也可在碩士班招生專區自行查詢、列印, src: "p15 / 8" }
   - { type: regrade, start: "2027-03-18", end: "2027-03-21", label: 成績複查, src: "p2 / i" }
   - { type: enroll, start: "2027-03-22", end: "2027-03-25", label: 正取生報到, src: "p2 / i" }
   - { type: waitlist, start: "2027-04-09", label: 第一次遞補公告（之後每週五公告）, src: "p2 / i" }

@@ -43,7 +43,7 @@ export function buildIcs(schools, name = "上岸地圖 GradMap") {
         if (!["payment", "upload"].includes(e.type)) add(`${s.id}-${i}-start`, e.start, `【${s.short}】${e.label}開始`, desc, false);
         add(`${s.id}-${i}-end`, e.end, `【${s.short}】${e.label}截止`, desc, DEADLINE_TYPES.has(e.type));
       } else if (e.end && !e.start) {
-        add(`${s.id}-${i}-end`, e.end, `【${s.short}】${e.label}`, desc, true);
+        add(`${s.id}-${i}-end`, e.end, `【${s.short}】${e.label}`, desc, e.type !== "score");
       } else {
         add(`${s.id}-${i}`, e.start, `【${s.short}】${e.label}`, desc, e.type === "exam");
       }

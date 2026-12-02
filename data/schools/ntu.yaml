@@ -17,8 +17,10 @@ schedule:
   - { type: register, start: "2026-12-01T09:00", end: "2026-12-08T23:59", label: 繳費及上網登錄報名資料, note: 報名系統每天 8–9 時備份不開放；有審查的系所 12/9 17:00 前上傳資料, src: "ntu-schedule p1" }
   - { type: upload, end: "2026-12-09T17:00", label: 上傳審查資料（有審查的系所、在職生）, src: "ntu-schedule p1" }
   - { type: admit_card, start: "2027-01-13", label: 准考證開放列印（不寄發）, src: "ntu-schedule p1" }
+  - { type: venue, start: "2027-01-13", label: 筆試試場位置圖公布（臺北、臺南考區）, src: "ntu-common p5" }
   - { type: exam, start: "2027-01-30", end: "2027-01-31", label: 筆試, note: 資工聯招、網媒所的筆試都在第一天 1/30（六）, src: "ntu-schedule p1；ntu-periods p4" }
   - { type: result, start: "2027-03-10T12:00", label: 第1梯次放榜（資工、網媒、資安、人工智慧所）, src: "ntu-schedule p1" }
+  - { type: score, start: "2027-03-10T12:00", label: 寄發成績單（第1梯次放榜，當天中午起寄出）, src: "ntu-schedule p1；ntu-common p8" }
   - { type: regrade, end: "2027-03-12", label: 成績複查申請截止（第1梯次放榜者，郵戳為憑）, src: "ntu-common p9；ntu-schedule p1" }
   - { type: enroll, start: "2027-03-30T10:00", end: "2027-04-01T23:59", label: 正、備取生網路報到, note: 到「碩士班招生考試報到系統」辦理；同時正（備）取多個系所組要登記分發志願順序，送出後不能改, src: "ntu-schedule p1；ntu-common p8" }
   - { type: waitlist, start: "2027-04-09", label: 公布正取生報到及備取生遞補錄取情況（掛號寄遞補錄取通知書）, src: "ntu-common p9" }

@@ -20,6 +20,7 @@ schedule:
   - { type: exam, start: "2027-01-26", label: 筆試（資工、資應所都在 1/26）, note: 全校初試 1/26–1/27, src: "p35 / 27" }
   - { type: regrade, start: "2027-02-12T12:00", end: "2027-02-15T12:00", label: 開放查詢初試成績、成績複查申請, src: "p2 / 日程表" }
   - { type: result, start: "2027-03-05T17:00", label: 初試放榜（資工無複試，即正式放榜）, src: "p2 / 日程表" }
+  - { type: score, start: "2027-03-08", label: 陸續寄發初試成績單, note: 2/12 中午起也可在報名系統查詢成績, src: "p2 / 日程表" }
   - { type: enroll, start: "2027-03-16", end: "2027-03-18", label: 初試正取生報到, src: "p2 / 日程表" }
 
 programs:

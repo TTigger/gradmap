@@ -16,8 +16,9 @@ apply: { url: "https://apply.nycu.edu.tw/", how: "申請報名及報到系統，
 schedule:
   - { type: register, start: "2026-12-08T09:00", end: "2026-12-15T17:00", label: 網路報名、上傳審查資料, note: 推薦函由推薦人在 12/16 17:00 前填寫, src: "p2" }
   - { type: admit_card, start: "2027-01-20", label: 准考證自行下載列印, src: "p2" }
-  - { type: exam, start: "2027-01-27", label: 筆試（資訊聯招 1/27）, src: "p15 / 9；p16 / 10" }
+  - { type: exam, start: "2027-01-27", label: 筆試（資訊聯招 1/27）, note: 試場配置表考試前一天公布在 exam.nycu.edu.tw（前一天不開放查看試場）, src: "p15 / 9；p16 / 10" }
   - { type: result, start: "2027-03-05", label: 第一梯次放榜（資訊聯招、智能系統所聯招屬第一梯次）, src: "p2" }
+  - { type: score, start: "2027-03-09", label: 第一梯次成績單開放下載列印（不寄紙本）, src: "p2；p20 / 14" }
   - { type: regrade, end: "2027-03-11", label: 成績複查截止（第一梯次）, src: "p2" }
   - { type: enroll, start: "2027-03-16T10:00", end: "2027-03-16T15:00", label: 正取生報到（資訊聯招、智能系統所）, src: "p194 / 188" }
 

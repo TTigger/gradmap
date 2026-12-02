@@ -8,6 +8,7 @@ export const TYPE_META: Record<EventType, { label: string; color: string }> = {
   venue: { label: "試場公告", color: "var(--c-muted)" },
   exam: { label: "考試", color: "var(--c-exam)" },
   result: { label: "放榜", color: "var(--c-result)" },
+  score: { label: "成績單", color: "var(--c-muted)" },
   regrade: { label: "複查", color: "var(--c-muted)" },
   enroll: { label: "報到", color: "var(--c-enroll)" },
   waitlist: { label: "備取", color: "var(--c-enroll)" },
@@ -148,7 +149,7 @@ export const PHASES = {
   all: { label: "全部節點", types: [] as string[] },
   apply: { label: "報名・繳費", types: ["register", "payment", "upload"] },
   exam: { label: "考試", types: ["exam", "admit_card", "venue"] },
-  result: { label: "放榜・複查", types: ["result", "regrade"] },
+  result: { label: "放榜・成績・複查", types: ["result", "score", "regrade"] },
   enroll: { label: "報到・備取", types: ["enroll", "waitlist"] },
 } as const;
 export type Phase = keyof typeof PHASES;
