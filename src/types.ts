@@ -179,7 +179,7 @@ export interface Resource {
   title: string;
   url: string;
   grade: "A" | "B" | "C";
-  kind: "past_exam" | "experience" | "stats" | "forum" | "course" | "tool";
+  kind: "past_exam" | "solution" | "experience" | "stats" | "forum" | "course" | "tool";
   publisher: string;
   schools?: string[];
   subjects?: string[];

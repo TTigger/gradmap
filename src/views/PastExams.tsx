@@ -57,7 +57,7 @@ export default function PastExams({ data, sel }: { data: Data; sel: Sel }) {
           </tbody>
         </table>
       </div>
-      <p className="hint">● 有試題　— 沒有收錄　? 待確認。查證日期 {fmtMD(data.pastExams.checked)}。補習班整理的題解放在「備考情報」分頁。</p>
+      <p className="hint">● 有試題　— 沒有收錄　? 待確認。查證日期 {fmtMD(data.pastExams.checked)}。學校不公布解答；非官方的詳解整理在「備考情報」分頁的「考古題詳解」。</p>
     </section>
   );
 }

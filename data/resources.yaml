@@ -1,6 +1,6 @@
 # 備考情報：非官方資料（考古題題庫除外），只供參考，不影響網站其他分頁的官方資訊
 # grade：A 官方 / B 第三方整理（補習班、媒體）/ C 個人分享
-# kind：past_exam 考古題 / stats 錄取統計 / experience 上榜心得 / forum 討論區 / course 課程教材 / tool 工具
+# kind：past_exam 考古題 / solution 考古題詳解 / stats 錄取統計 / experience 上榜心得 / forum 討論區 / course 課程教材 / tool 工具
 # checked：最後一次確認連結打得開的日期
 resources:
   - title: 臺大考古題（碩士班試題）
@@ -19,6 +19,40 @@ resources:
     schools: [nchu]
     note: 中興碩士班考試頁面「考古題」連結指向這裡。
     checked: "2026-11-22"
+  - title: 資料結構與演算法研究所考古題詳解（依主題分冊）
+    url: https://github.com/akizumi-annotated/dsa-past-exams
+    grade: C
+    kind: solution
+    publisher: GitHub 個人專案（林子祐）
+    schools: [ntu, ncku, nccu, nchu, ncu, nsysu, ccu, ntust, ntut]
+    subjects: [DS, ALG]
+    note: 資工所 106–115 學年度的資料結構與演算法題，每題附作者寫的詳解（不是學校公布的答案），作者標示為初稿；要自己用 LaTeX 編成 PDF，授權 CC BY-NC-SA 4.0。
+    checked: "2026-12-03"
+  - title: Ran（資工所數學題本與詳解）
+    url: https://runnywolf.github.io/ran/
+    grade: C
+    kind: solution
+    publisher: GitHub 個人專案（開源）
+    schools: [ntu, nycu, ncku, ncu, nsysu, nchu]
+    subjects: [LA, DM]
+    note: 收錄資工所數學考卷（多為 105–115），有詳解的只有台大 109–114、陽明交大與成大 113–114，其他只有題目；作者建議搭配 AI 解題。
+    checked: "2026-12-03"
+  - title: 資工研究所考古題（硬體、軟體、數學）
+    url: https://yuek666.github.io/cs-graduate-exam-archive/
+    grade: C
+    kind: solution
+    publisher: GitHub 個人專案
+    schools: [ntu, nthu, nycu, ncku, ncu, nsysu, ccu]
+    note: 102–115 學年度的原卷與逐題文字（清大只到 109）；名稱寫「逐卷詳解」，但目前實際附詳解的很少，主要用途是查題目文字。
+    checked: "2026-12-03"
+  - title: 研岸（研究所考古題逐題詳解）
+    url: https://grad.examshore.com/
+    grade: B
+    kind: solution
+    publisher: 研岸（商業網站）
+    schools: [ntu, ncu, ccu, nchu]
+    note: 108–115 學年度，逐題附詳解；註冊後 3 天可看完整詳解，之後要付費（月繳 199 元起）。價目頁寫「逐題 AI 詳解」，沒有說明是否經人工校對。網站上只確認得到這 4 校的資工考卷。
+    checked: "2026-12-03"
   - title: 資工熱！台師大碩班報考人數暴增四成
     url: https://udn.com/news/story/6928/8545319
     grade: B

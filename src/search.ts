@@ -151,7 +151,7 @@ export function buildIndex(data: Data): Entry[] {
     out.push({
       kind: "情報", title: x.title, sub: `${x.publisher}${x.grade === "A" ? "（官方）" : ""}`, sort: "5" + i,
       text: [x.title, x.publisher, x.note ?? "", ...(x.schools ?? []).map(schoolWords), ...(x.subjects ?? []).map((c) => data.subjects[c]?.name ?? c),
-        { past_exam: "考古題", experience: "心得 經驗", stats: "統計 錄取率", forum: "討論區 論壇", course: "課程 補習班", tool: "工具" }[x.kind]].join(" "),
+        { past_exam: "考古題", solution: "考古題 詳解 解答 答案", experience: "心得 經驗", stats: "統計 錄取率", forum: "討論區 論壇", course: "課程 補習班", tool: "工具" }[x.kind]].join(" "),
       target: { tab: "resources", focusId: `rs-${i}` },
     });
   }

@@ -2,7 +2,8 @@ import { OutLabel } from "../Icon";
 import type { Data, Resource } from "../types";
 
 const KINDS: { id: Resource["kind"]; label: string; desc: string }[] = [
-  { id: "past_exam", label: "考古題", desc: "各校官方題庫優先；第三方整理的題解僅供參考" },
+  { id: "past_exam", label: "考古題", desc: "各校官方題庫優先" },
+  { id: "solution", label: "考古題詳解", desc: "各校簡章都寫明不提供參考答案（政大只公布電腦閱卷選擇題的答案），以下都是個人或第三方整理，正確性請自行判斷" },
   { id: "stats", label: "錄取統計", desc: "官方以外的整理（補習班、新聞），與「歷年數據」分頁的官方數字可能不同" },
   { id: "experience", label: "上榜心得", desc: "個人經驗分享，準備方式因人而異" },
   { id: "forum", label: "討論區", desc: "即時消息與問答，內容未經查證" },
