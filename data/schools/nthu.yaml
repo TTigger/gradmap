@@ -6,10 +6,10 @@ exam_type: 碩士班考試入學
 status: verified
 brochure:
   title: 國立清華大學116學年度碩士班考試入學招生簡章
-  url: https://adms.site.nthu.edu.tw/var/file/207/1207/img/813069005.pdf
+  url: https://adms.site.nthu.edu.tw/var/file/207/1207/img/342/202159932.pdf
   url_note: 公告頁 https://adms.site.nthu.edu.tw/p/406-1207-317484,r1259.php?Lang=zh-tw
   published: "2026-11-04"
-  verified: "2026-11-04"
+  verified: "2026-12-17"
   page_note: 頁碼寫「PDF 第幾頁 / 簡章印刷頁碼」；p2 重要日程表沒有印刷頁碼
 fee: { amount: 1500, note: 每報名一系所組；複試不另收費, src: "p11 / 3" , waiver: "低收入戶免繳（報名後不必繳費，12/1 17:00 前 email 證明文件）", waiver_src: "p11 / 3" }
 apply: { url: "https://adms.site.nthu.edu.tw/", how: "招生策略中心網頁 → 選「報名報到系統」", src: "p8" }
