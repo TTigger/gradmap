@@ -82,3 +82,6 @@ waitlist_info:
   where: { label: 中興資工系・招生公告（碩博）, url: "https://cs.nchu.edu.tw/p/403-1002-62.php?Lang=zh-tw" }
   deadline: 遞補至 116 學年度第 1 學期開始上課日
   src: "p3 / 4；p14"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "准考證＋身分證件正本（國民身分證、有照片的健保卡、汽機車駕照、身心障礙證明、護照或居留證）", bring_src: "p51", late: "考試開始 20 分鐘後不得入場；60 分鐘內不得離場", late_src: "p51；p52", extra: "預備鈴（開考前 5 分鐘）響時即可入場；考生的考試地點、試場編號印在准考證上", extra_src: "p10" }

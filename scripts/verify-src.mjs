@@ -50,6 +50,8 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".yaml"))) {
   console.log(`${s.short}（${s.id}，${yr} 簡章）`);
   for (const e of s.schedule) {
     const t = page(s.id, s.year, e.src);
+    // 依簡章相對規則推估的日期（例：「考試前一週」公告試場）：核對規則原文，不核對日期
+    if (e.estimate) { check(`${e.label} 原文「${e.estimate}」（${e.src}）`, t, [e.estimate]); continue; }
     for (const d of [e.start, e.end].filter(Boolean)) check(`${e.label} ${d}（${e.src}）`, t, dateForms(d));
   }
   for (const p of s.programs) for (const g of p.groups) {

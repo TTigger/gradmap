@@ -16,6 +16,7 @@ apply: { url: "https://apply.nycu.edu.tw/", how: "申請報名及報到系統，
 schedule:
   - { type: register, start: "2026-12-08T09:00", end: "2026-12-15T17:00", label: 網路報名、上傳審查資料, note: 推薦函由推薦人在 12/16 17:00 前填寫, src: "p2" }
   - { type: admit_card, start: "2027-01-20", label: 准考證自行下載列印, src: "p2" }
+  - { type: venue, start: "2027-01-26", label: 試場配置表公布（簡章：考試前一日）, note: 公布在陽明交大招生網站及光復校區考場各館舍一樓大廳；考試前一日不開放查看試場座位, estimate: "試場配置表於考試前一日公佈", src: "p15 / 9" }
   - { type: exam, start: "2027-01-27", label: 筆試（資訊聯招 1/27）, note: 試場配置表考試前一天公布在 exam.nycu.edu.tw（前一天不開放查看試場）, src: "p15 / 9；p16 / 10" }
   - { type: result, start: "2027-03-05", label: 第一梯次放榜（資訊聯招、智能系統所聯招屬第一梯次）, src: "p2" }
   - { type: score, start: "2027-03-09", label: 第一梯次成績單開放下載列印（不寄紙本）, src: "p2；p20 / 14" }
@@ -186,3 +187,6 @@ waitlist_info:
   where: { label: 陽明交大申請報名及報到系統, url: "https://apply.nycu.edu.tw/" }
   deadline: 遞補至 116 學年度第 1 學期開學日止
   src: "p2；p21 / 15"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "准考證＋有身分證字號及相片的身分證件（或護照、居留證、駕照、健保卡）；部分考科電腦閱卷，請帶 2B 鉛筆及橡皮擦", bring_src: "p15", late: "考試開始 30 分鐘後不得入場；40 分鐘內不得出場", late_src: "p18" }

@@ -58,3 +58,6 @@ waitlist_info:
   where: { label: 北大碩士班一般入學考試, url: "https://new.ntpu.edu.tw/admission/ntpu" }
   deadline: 遞補至 116 學年度第 1 學期開始上課日
   src: "p21 / 20；p22 / 21；p4 / 3"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "准考證明＋應試有效證件正本（國民身分證、有照片的健保卡、汽機車駕照、身心障礙證明、護照或居留證）", bring_src: "p55", late: "開考鈴響畢 20 分鐘後不准入場；40 分鐘後才可出場", late_src: "p55" }

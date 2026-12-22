@@ -758,3 +758,30 @@ td.num details.more .hint { text-align: left; }
   .ov-warn, .ov-lbl { max-width: none; }
 }
 .cal-past > summary { cursor: pointer; padding: 10px 0; border-top: 1px solid var(--line); color: var(--link); font-size: 14px; }
+
+/* 首頁「准考證・試場」 */
+.exam-prep { background: var(--surface); border-radius: var(--radius); padding: 12px 20px; margin-bottom: 12px; font-size: 15px; }
+.exam-prep > b { color: var(--c-exam); }
+.exam-prep .on-note { font-size: 13px; color: var(--text-2); }
+.exam-prep ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: auto auto auto 1fr; gap: 0 20px; align-items: baseline; }
+.exam-prep li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; padding: 3px 0; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.exam-prep .ep-school { color: var(--text); font-weight: 600; }
+.exam-prep .ep-open { color: var(--c-result); font-weight: 600; }
+.exam-prep small { font-size: 12px; margin-left: 2px; }
+@media (max-width: 640px) {
+  .exam-prep { padding: 12px 16px; font-size: 14px; }
+  .exam-prep ul { grid-template-columns: 1fr; }
+  .exam-prep li { grid-template-columns: 4.5em 1fr; gap: 0 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .exam-prep li .ep-school { grid-row: span 3; }
+}
+@media print { .exam-prep { display: none !important; } }
+
+/* 時間軸「考試行程與考場」：移動提醒、考試當天須知 */
+.trip-warn { color: var(--warn-text); font-size: 13px; font-weight: 600; margin-top: 4px; }
+.trip-more { margin-top: 4px; font-size: 13px; }
+.trip-more > summary { cursor: pointer; color: var(--link); width: fit-content; }
+.trip-more ul { list-style: none; margin: 6px 0 2px; padding: 0; display: grid; gap: 4px; }
+.trip-more li b { display: inline-block; min-width: 4.5em; color: var(--text-2); font-weight: 600; }
+@media print { .trip-more:not([open]) > *:not(summary) { display: block; } }
+.ov-ratio { font-size: 12px; font-weight: 600; color: var(--c-exam); margin-top: 2px; }
+.ov-ratio .hint { font-weight: 400; display: block; }

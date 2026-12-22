@@ -105,3 +105,6 @@ waitlist_info:
   where: { label: 台大碩士班招生網, url: "https://exam.aca.ntu.edu.tw/grab/" }
   deadline: 依序遞補至開學日前
   src: "ntu-common p8；ntu-common p9；ntu-905 p1"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "准考證＋國民身分證正本（或護照、居留證、附照片的健保卡、汽機車駕照）", bring_src: "ntu-common p5" }

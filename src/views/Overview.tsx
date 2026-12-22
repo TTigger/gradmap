@@ -166,6 +166,18 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
     const codes = l.programs.map(({ g }) => g.code).filter(Boolean) as string[];
     return h.records.find((r) => ok(r) && !!r.group && codes.some((c) => r.group === c || r.group!.startsWith(c)));
   };
+  // 報名人數 ÷ 名額：只在範圍對得上時算（聯招合計就除以整個聯招的名額；全系各組合計的不算）
+  const ratioOf = (l: Line, r: HistoryRecord, shared: boolean): { v: number; note: string } | null => {
+    if (!r.applicants) return null;
+    const s = l.school, j = s.joint_admission?.name.replace(/（.*$/, "");
+    if (j && r.program.startsWith(j)) {
+      const gs = s.programs.filter((p) => p.name.startsWith(j)).flatMap((p) => p.groups);
+      const q = gs.reduce((n, g) => n + (g.quota.general ?? 0), 0);
+      return q && gs.every((g) => g.quota.general != null) ? { v: r.applicants / q, note: `聯招 ${gs.length} 個志願合計 ${q} 名` } : null;
+    }
+    const q = l.programs.reduce((n, { g }) => n + (g.quota.general ?? 0), 0);
+    return !shared && q ? { v: r.applicants / q, note: `名額 ${q} 名` } : null;
+  };
   const histLabel = (r: HistoryRecord, shared: boolean) =>
     `${r.year} 年${r.program && !/^資訊(工程|科學)學系$/.test(r.program) && !r.program.includes("近親所") ? `（${r.program}）` : ""}${shared ? "・全系各組合計" : ""}`;
 
@@ -306,7 +318,7 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
                   <tr key={l.programs.map((x) => x.g.id).join("+")}>
                     <td className="who"><div className="school">{s.short}</div>{l.programs.map(({ p, g }) => <div key={g.id} className="grp">{short(p, g)}</div>)}</td>
                     <td className="num"><b>{quota || "—"}</b></td>
-                    <td className="num">{h116 ? <><b>{h116.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h116, shared)}</div></> : <span className="hint">尚未公布</span>}</td>
+                    <td className="num">{h116 ? <><b>{h116.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h116, shared)}</div>{(() => { const rt = ratioOf(l, h116, shared); return rt && <div className="ov-ratio" title={`報名人數 ÷ ${rt.note}`}>約 {rt.v.toFixed(1)} 人搶 1 名<span className="hint">（{rt.note}）</span></div>; })()}</> : <span className="hint">尚未公布</span>}</td>
                     <td className="num">{h115 ? <><b>{h115.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h115, shared)}</div></> : <span className="hint">未公布</span>}</td>
                     <td className="num">{s.fee ? `$${s.fee.amount.toLocaleString()}` : "—"}</td>
                     <td>{l.review ? "—" : anyEnglish(l) ? <b>有</b> : "不考"}</td>

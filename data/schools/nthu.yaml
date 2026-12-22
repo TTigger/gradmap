@@ -100,3 +100,6 @@ waitlist_info:
   where: { label: 清大招生策略中心, url: "https://adms.site.nthu.edu.tw/" }
   deadline: 遞補至 116 學年度第一學期開學日
   src: "p18 / 10；p19 / 11"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "國民身分證正本（或附照片的居留證、護照、駕照、健保卡），放考桌左上角；准考證限帶 1 張入座", bring_src: "p72", late: "考試開始 20 分鐘後不得入場", late_src: "p72" }

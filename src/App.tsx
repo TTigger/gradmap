@@ -7,6 +7,7 @@ import type { Data } from "./types";
 import type { TabId, Target } from "./search";
 import SearchBox from "./SearchBox";
 import MyList from "./MyList";
+import ExamPrep from "./ExamPrep";
 import IcsMenu from "./IcsMenu";
 import History from "./views/History";
 import PastExams from "./views/PastExams";
@@ -269,6 +270,8 @@ export default function App() {
           })}
         </section>
       )}
+
+      <ExamPrep data={data} now={now} sel={sel} />
 
       {openNow.length > 0 && (
         <section className="open-now" aria-label="現在報名中">

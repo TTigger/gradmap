@@ -12,6 +12,8 @@ export interface ScheduleEvent {
   note?: string;
   src: string;
   year?: number;
+  /** 依簡章相對規則推估的日期（例：「考試前一週」公告試場）：這裡放簡章原文，網站標「推估」 */
+  estimate?: string;
 }
 
 export interface Paper {
@@ -75,6 +77,8 @@ export interface School {
   changes?: Change[];
   venue?: { city: string; place: string; src: string; year?: number; choose?: boolean };
   waitlist_info?: { alert?: string; how: string; where?: { label: string; url: string }; deadline?: string; src: string };
+  /** 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定、其他提醒 */
+  exam_day_info?: { bring: string; bring_src: string; late?: string; late_src?: string; extra?: string; extra_src?: string };
 }
 
 /** 簡章更正、日程異動的紀錄（每日查核發現變動時新增） */

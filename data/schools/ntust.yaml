@@ -81,3 +81,6 @@ waitlist_info:
   where: { label: 台科大入學資訊網, url: "https://www.admission.ntust.edu.tw/" }
   deadline: 最後一批可遞補名單在 116 學年度第 1 學期上課開始日前三個工作天公告，遞補報到至上課開始日
   src: "p13 / 9；p14 / 10；p15 / 11"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "自行列印的准考證＋具照片的身分證明文件正本（身分證、健保卡、有效期限內的居留證、護照或駕照等）", bring_src: "p10" }

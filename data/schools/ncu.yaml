@@ -97,3 +97,6 @@ waitlist_info:
   where: { label: 中央資工系網站, url: "https://www.csie.ncu.edu.tw/" }
   deadline: 遞補至 116 學年度第 1 學期開始上課日
   src: "p30 / 26；p24 / 20"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "准考證＋身分證件正本（國民身分證、有照片的健保卡、駕照、護照或居留證），入場放桌面右上角", bring_src: "p21", late: "考試開始 20 分鐘後不得入場", late_src: "p26" }

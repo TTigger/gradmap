@@ -105,3 +105,6 @@ waitlist_info:
   where: { label: 北科大碩士班入學招生網站, url: "https://graduate.ntut.edu.tw/" }
   deadline: 遞補至 116 學年度第 1 學期開學日
   src: "p26 / 26"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "准考證＋國民身分證正本（或有效期限內的護照、附照片的健保卡、汽機車駕照）", bring_src: "p18", late: "考試開始 20 分鐘後不得入場；40 分鐘內不得出場", late_src: "p62" }

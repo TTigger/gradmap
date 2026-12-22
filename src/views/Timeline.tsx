@@ -218,12 +218,31 @@ export default function Timeline({ data, now, school, sel, phase }: { data: Data
             <tbody>
               {examDays.filter((x) => sel(x.s.id)).map((x, i, arr) => {
                 const gap = i ? (+toDate(x.day) - +toDate(arr[i - 1].day)) / DAY : null;
+                // 和前一天考試的每一所學校比（前一天可能有好幾校同日考）
+                const prevDay = arr.filter((y) => (+toDate(x.day) - +toDate(y.day)) / DAY === 1);
+                const travel = prevDay.map((y) => travelHint(y.s, x.s)).filter(Boolean) as string[];
+                const info = x.s.exam_day_info;
+                const first = firstStart(x.s);
+                const calc = [...new Set(x.s.programs.filter((p) => p.kind === "main" && !p.review_only).flatMap((p) => p.groups.map((g) => g.calculator).filter(Boolean) as string[]))];
                 return (
                   <tr key={x.s.id}>
                     <td className="nowrap"><b>{fmtDayW(x.day)}</b>{gap != null && <div className="hint">{gap === 0 ? "和上一場同一天" : gap === 1 ? "上一場的隔天" : `距上一場 ${gap} 天`}</div>}</td>
                     <td className="nowrap"><b>{x.s.short}</b></td>
                     <td>
                       {x.s.venue ? <><b>{x.s.venue.city}</b>　{x.s.venue.place}<span className="hint"> · 簡章 {srcLabel(x.s.venue.src)}</span></> : <span className="hint">考場待公告</span>}
+                      {travel.map((t) => <div key={t} className="trip-warn">⚠ {t}</div>)}
+                      {(info || first || calc.length > 0) && (
+                        <details className="trip-more">
+                          <summary>考試當天須知</summary>
+                          <ul>
+                            {first && <li><b>最早開考</b>{first.time}<span className="hint">（{first.what}；各組節次不同，以自己報考組別與准考證為準）</span></li>}
+                            {info && <li><b>要帶</b>{info.bring}<span className="hint"> · 簡章 {srcLabel(info.bring_src)}</span></li>}
+                            {info?.late && <li><b>遲到</b>{info.late}<span className="hint"> · 簡章 {srcLabel(info.late_src ?? "")}</span></li>}
+                            {calc.map((c) => <li key={c}><b>計算機</b>{c}</li>)}
+                            {info?.extra && <li><b>另外</b>{info.extra}<span className="hint"> · 簡章 {srcLabel(info.extra_src ?? "")}</span></li>}
+                          </ul>
+                        </details>
+                      )}
                     </td>
                   </tr>
                 );
@@ -261,4 +280,29 @@ export default function Timeline({ data, now, school, sel, phase }: { data: Data
 
 function toLocalDay(d: Date): string {
   return new Date(d.getTime() + 8 * 3600000).toISOString().slice(0, 10);
+}
+
+/** 本所（考筆試的主要系所）最早一節的開考時間，從考科節次「08:10–09:50」取出 */
+function firstStart(s: School): { time: string; what: string } | null {
+  let best: { time: string; what: string } | null = null;
+  for (const p of s.programs) {
+    if (p.kind !== "main" || p.review_only) continue;
+    for (const g of p.groups) for (const x of g.papers) {
+      const m = x.period?.match(/(\d{1,2}):(\d{2})\s*[–-]/);
+      if (!m) continue;
+      const t = `${m[1].padStart(2, "0")}:${m[2]}`;
+      if (!best || t < best.time) best = { time: t, what: x.name.replace(/（.*?）/g, "") };
+    }
+  }
+  return best;
+}
+
+/** 連續兩天考、考區在不同城市時提醒移動；兩校有共同可選考區時提示可以選同一區 */
+function travelHint(prev: School, cur: School): string | null {
+  if (!prev.venue || !cur.venue) return null;
+  const a = prev.venue.city.split("／"), b = cur.venue.city.split("／");
+  const common = a.filter((c) => b.includes(c));
+  if (common.length === 0) return `前一天${prev.short}在${prev.venue.city}考，這場在${cur.venue.city}，記得預留交通與住宿`;
+  if ((prev.venue.choose || cur.venue.choose) && (a.length > 1 || b.length > 1)) return `前一天${prev.short}考區${prev.venue.city}、這場${cur.venue.city}；報名時選${common.join("或")}考區就不用跨城市移動（實際考區以自己的准考證為準）`;
+  return null;
 }

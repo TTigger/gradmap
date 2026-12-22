@@ -18,6 +18,7 @@ schedule:
   - { type: payment, start: "2026-11-30T09:00", end: "2026-12-07T16:00", label: 繳交報名費, note: 臺銀臨櫃 15:30 止；ATM、信用卡 16:00 止（信用卡加收 25 元）, src: "p2" }
   - { type: upload, start: "2026-11-30T09:00", end: "2026-12-07T23:59", label: 上傳審查資料（不考筆試的系所、智慧資安學程等）, note: 資工系一般生不用上傳，報名並繳費即完成報名, src: "p2；p8 / 3" }
   - { type: admit_card, start: "2026-12-30T09:00", label: 准考證開放列印, src: "p2" }
+  - { type: venue, start: "2027-01-13", label: 考試地點及試場配置公告（依簡章「考試前二週」推估）, note: 以筆試首日 1/27 往前推兩週；確切日期以成大招生網頁公告為準, estimate: "考試地點及試場配置於考試前二週於本校招生網頁公告", src: "p2" }
   - { type: exam, start: "2027-01-28", label: 筆試（資工系）, note: 智慧資訊安全學程的筆試在 1/27；考試地點與試場配置考前兩週公告在招生網頁, src: "p51 / 46；p2" }
   - { type: result, start: "2027-03-02", label: 第一梯次放榜（筆試系所與不考筆試的系所）, src: "p2" }
   - { type: score, start: "2027-03-02T12:00", label: 成績單開放下載列印（不寄紙本）, src: "p2" }
@@ -107,3 +108,6 @@ waitlist_info:
   where: { label: 成大碩士班報名網頁, url: "https://campus4.ncku.edu.tw/door/" }
   deadline: 遞補至 116 學年度第 1 學期開學日
   src: "p12 / 7；p13 / 8"
+
+# 考試當天須知（簡章的試場規則／應試須知）：要帶的證件、遲到規定
+exam_day_info: { bring: "國民身分證正本（或護照、居留證、有照片的健保卡、汽機車駕照、身心障礙證明）；自備 2B 鉛筆、橡皮擦及原子筆", bring_src: "p11", late: "考試開始 30 分鐘後不得入場；40 分鐘內不得離場", late_src: "p61" }
