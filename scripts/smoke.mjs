@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const TABS = ["timeline", "calendar", "compare", "matrix", "history", "past", "after", "resources", "pending"];
+const TABS = ["timeline", "calendar", "compare", "overview", "matrix", "history", "past", "after", "resources", "pending"];
 const FAKE_DATES = ["2026-12-20T10:00:00+08:00", "2027-01-30T09:00:00+08:00", "2027-03-20T10:00:00+08:00", "2027-08-01T10:00:00+08:00"];
 const PORT = 4300 + Math.floor(Math.random() * 500);
 const DEBUG = PORT + 1000;

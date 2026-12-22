@@ -18,6 +18,7 @@ import Timeline from "./views/Timeline";
 import { useOverflowX } from "./useOverflowX";
 import Calendar from "./views/Calendar";
 import Compare from "./views/Compare";
+import Overview from "./views/Overview";
 import Matrix from "./views/Matrix";
 import Pending from "./views/Pending";
 
@@ -27,6 +28,7 @@ const TABS = [
   { id: "timeline", label: "時間軸" },
   { id: "calendar", label: "行事曆" },
   { id: "compare", label: "比較表" },
+  { id: "overview", label: "大比較表" },
   { id: "matrix", label: "考科" },
   { id: "history", label: "歷年數據" },
   { id: "past", label: "考古題" },
@@ -350,6 +352,7 @@ export default function App() {
         {tab === "timeline" && <Timeline data={data} now={now} school={school} sel={sel} phase={phase} />}
         {tab === "calendar" && <Calendar data={data} now={now} sel={sel} phase={phase} focusDate={focus.date} focusN={focus.n} />}
         {tab === "compare" && <Compare data={data} now={now} nearKin={nearKin} sel={sel} mine={mine} setMine={setMine} />}
+        {tab === "overview" && <Overview data={data} now={now} sel={sel} />}
         {tab === "matrix" && <><PrepPlanner data={data} nearKin={nearKin} sel={sel} go={go} /><Matrix data={data} nearKin={nearKin} sel={sel} /></>}
         {tab === "past" && <PastExams data={data} sel={sel} />}
         {tab === "after" && <After data={data} now={now} sel={sel} />}

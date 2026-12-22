@@ -682,3 +682,44 @@ td.num details.more .hint { text-align: left; }
 .mx-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--line-2); }
 .mx-dot.p0 { background: var(--p0); } .mx-dot.p1 { background: var(--p1); } .mx-dot.p2 { background: var(--p2); } .mx-dot.p3 { background: var(--p3); } .mx-dot.p4 { background: var(--p4); }
 .mx-x { border: 0; background: var(--fill); color: var(--text-2); width: 26px; height: 26px; border-radius: 13px; font-size: 16px; line-height: 1; cursor: pointer; flex: none; }
+
+/* 大比較表 */
+.ov-h { margin: 0 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.ov { min-width: 760px; }
+.ov td { vertical-align: top; padding-left: 10px; padding-right: 10px; }
+.ov .who { min-width: 170px; }
+.ov td.num > b { font-size: 18px; font-weight: 600; }
+.ov-day td { background: var(--fill); padding-top: 8px; padding-bottom: 8px; }
+.ov-day td:first-child { background: var(--surface-2, var(--fill)); }
+.ov-day .badge { margin-left: 10px; }
+.ov-slots { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ov-slots li { display: grid; grid-template-columns: 158px 1fr auto; gap: 8px; align-items: baseline; }
+.ov-time small { margin-left: 4px; }
+.ov-time { font-variant-numeric: tabular-nums; color: var(--c-exam); font-weight: 600; white-space: nowrap; }
+.ov-time small { color: var(--text-3); font-weight: 400; }
+.ov-w { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.ov-flow { min-width: 1040px; }
+.ov-flow .ov-d { display: block; white-space: nowrap; }
+.ov-flow th { white-space: nowrap; }
+.ov-flow td { font-size: 13px; font-variant-numeric: tabular-nums; }
+.ov-flow td small { color: var(--text-3); }
+.ov-flow td > div + div { margin-top: 4px; }
+.ov-past { color: var(--text-3); }
+.ov-lbl { display: block; font-size: 11px; white-space: normal; max-width: 120px; }
+.ov-exam { color: var(--c-exam); font-weight: 600; }
+.ov-result { color: var(--c-result); font-weight: 600; }
+.ov-enroll { color: var(--c-enroll); }
+.ov-warn { color: var(--warn-text); font-weight: 600; font-size: 12px; margin-top: 4px; max-width: 150px; }
+.ov3 td.num .hint { max-width: 200px; margin-left: auto; text-align: right; }
+.ov3 td:nth-child(2), .ov3 th:nth-child(2) { width: 80px; }
+@media (max-width: 640px) {
+  .ov1, .ov1 tbody, .ov1 tr, .ov1 td { display: block; min-width: 0; }
+  .ov1 thead { display: none; }
+  .ov1 td:first-child { position: static; box-shadow: none; }
+  .ov1 tr:not(.ov-day) td { border: 0; padding-top: 4px; padding-bottom: 4px; }
+  .ov1 tr:not(.ov-day) { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .ov1 tr:not(.ov-day) td:nth-child(2) { color: var(--text-2); font-size: 13px; }
+  .ov1 tr:not(.ov-day) td:nth-child(2) .hint { display: inline; margin-left: 6px; }
+  .ov-slots li { grid-template-columns: 1fr auto; }
+  .ov-slots .ov-time { grid-column: 1 / -1; }
+}

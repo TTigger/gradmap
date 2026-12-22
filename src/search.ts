@@ -1,7 +1,7 @@
 import type { Data, EventType } from "./types";
 import { TYPE_META, fmtWhen, rows, toDate } from "./lib";
 
-export type TabId = "timeline" | "calendar" | "compare" | "matrix" | "history" | "past" | "after" | "resources" | "pending";
+export type TabId = "timeline" | "calendar" | "compare" | "overview" | "matrix" | "history" | "past" | "after" | "resources" | "pending";
 
 /** 搜尋結果點下去要做的事 */
 export interface Target {
