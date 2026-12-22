@@ -108,7 +108,18 @@ function Cell({ evs, now, type }: { evs: ScheduleEvent[]; now: Date; type: Event
   );
 }
 
-export default function Overview({ data, now, sel }: { data: Data; now: Date; sel: Sel }) {
+/** 報到截止 dl 時，r 放榜了沒：later＝截止後才放榜；same＝同一天放榜、時間對不上或沒寫；null＝來得及 */
+function resultTiming(dl: string, r: string): "later" | "same" | null {
+  const rd = r.slice(0, 10), dd = dl.slice(0, 10);
+  if (rd > dd) return "later";
+  if (rd < dd) return null;
+  const rt = fmtTime(r), dt = fmtTime(dl);
+  if (rt && dt) return rt >= dt ? "later" : null; // 都有時間：放榜不早於截止＝來不及
+  if (rt && !dt) return null; // 截止只寫日期（當天結束），放榜有時間：來得及
+  return "same";
+}
+
+export default function Overview({ data, now, sel, mine = [] }: { data: Data; now: Date; sel: Sel; mine?: string[] }) {
   const lines = linesOf(data, sel);
   const schools = [...new Map(lines.map((l) => [l.school.id, l])).values()];
   // 同一天考的學校
@@ -136,13 +147,9 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
       if (o.school.id === s.id) continue;
       const r = resultOf(o.school);
       if (!r) continue;
-      const rd = r.slice(0, 10), dd = dl.slice(0, 10);
-      if (rd > dd) later.push(o.school.short);
-      else if (rd === dd) {
-        const rt = fmtTime(r), dt = fmtTime(dl);
-        if (rt && dt) { if (rt >= dt) later.push(o.school.short); } // 都有時間：放榜不早於截止＝來不及
-        else if (!(rt && !dt)) sameDay.push(o.school.short); // 放榜沒寫時間：可能來不及
-      }
+      const t = resultTiming(dl, r);
+      if (t === "later") later.push(o.school.short);
+      else if (t === "same") sameDay.push(o.school.short);
     }
     return { later, sameDay };
   };
@@ -246,6 +253,8 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
         </div>
       </section>
 
+      <Decisions data={data} now={now} mine={mine} />
+
       <section className="card">
         <h3 className="ov-h">② 全流程：准考證 → 考試 → 放榜 → 報到</h3>
         <p className="lead">依考試日排序。灰字是已經過去的日子；准考證、試場公告開放後到考前都能查，標「已開放」。<b>點學校名稱</b>可展開每個日期的完整說明。報到欄的「⚠ 截止時未放榜」：這所學校的報到（或意願登記）截止時，那些學校還沒放榜，要先決定去留。</p>
@@ -333,5 +342,58 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
         </div>
       </section>
     </>
+  );
+}
+
+/**
+ * 我的志願的放榜與報到時間線：依日期列出每校放榜、報到（意願登記）截止，
+ * 截止時志願裡還有哪些學校沒放榜（要先決定去留）。只看已查證 116 簡章的學校，以各校全校日程為準。
+ */
+function Decisions({ data, now, mine }: { data: Data; now: Date; mine: string[] }) {
+  const ss = data.schools.filter((s) => s.status === "verified" && mine.includes(s.id));
+  if (ss.length < 2) {
+    return (
+      <section className="card dec">
+        <h3 className="ov-h">我的放榜・報到時間線</h3>
+        <p className="hint">在上方「我的志願」勾選兩所以上學校，這裡會依日期列出各校放榜與報到截止，並標出截止時還有哪些志願沒放榜、要先決定去留。</p>
+      </section>
+    );
+  }
+  const resultOf = (s: School) => s.schedule.filter((e) => e.type === "result").map((e) => e.start ?? e.end ?? "").sort()[0];
+  type Item = { at: string; school: School; kind: "result" | "deadline"; text: string; later: string[]; same: string[] };
+  const items: Item[] = [];
+  for (const s of ss) {
+    const r = resultOf(s);
+    if (r) items.push({ at: r, school: s, kind: "result", text: "放榜", later: [], same: [] });
+    const dls = [...s.schedule.filter((e) => e.type === "enroll" && e.end), ...s.schedule.filter((e) => e.type === "waitlist" && e.end)];
+    for (const e of dls) {
+      const later: string[] = [], same: string[] = [];
+      for (const o of ss) {
+        if (o.id === s.id) continue;
+        const or = resultOf(o);
+        const t = or ? resultTiming(e.end!, or) : null;
+        if (t === "later") later.push(o.short); else if (t === "same") same.push(o.short);
+      }
+      items.push({ at: e.end!, school: s, kind: "deadline", text: e.short ?? e.label.replace(/（.*?）/g, ""), later, same });
+    }
+  }
+  items.sort((a, b) => a.at.localeCompare(b.at) || (a.kind === "result" ? -1 : 1));
+  return (
+    <section className="card dec">
+      <h3 className="ov-h">我的放榜・報到時間線</h3>
+      <p className="lead">依「我的志願」排出放榜與報到（意願登記）截止的先後。標 ⚠ 的截止日，表示到那天還有志願沒放榜，要先決定這一校報不報到；各校放棄、遞補規定請看「放榜・遞補」分頁與簡章。</p>
+      <ol className="dec-list">
+        {items.map((it, i) => (
+          <li key={i} className={`${it.kind} ${untilOf(it.at) < now ? "ov-past" : ""}`}>
+            <span className="dec-at">{fmtDayW(it.at)}{fmtTime(it.at) && fmtTime(it.at) !== "00:00" && <small> {fmtTime(it.at)}</small>}</span>
+            <span>
+              <b>{it.school.short}</b> {it.kind === "result" ? <span className="dec-r">放榜</span> : <span className="dec-d">{it.text}</span>}
+              {it.later.length > 0 && <div className="ov-warn">⚠ 這時還沒放榜：{it.later.join("、")}</div>}
+              {it.same.length > 0 && <div className="ov-warn">⚠ 同日放榜，時間未定：{it.same.join("、")}</div>}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

@@ -158,6 +158,13 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  // 分頁標題：瀏覽器分頁、書籤、分享時看得出是哪一頁（首頁維持原本的網站標題）
+  useEffect(() => {
+    const base = "上岸地圖 GradMap｜資工所考試入學資訊儀表板";
+    const label = TABS.find((t) => t.id === tab)?.label;
+    document.title = tab === "timeline" || !label ? base : `${label}｜上岸地圖 GradMap`;
+  }, [tab]);
+
   // 大比較表的收錄範圍固定（本所＋台大網媒所、全流程），節點篩選和近親所開關對它沒有作用，在這頁先收起來
   const fixedScope = tab === "overview";
   const upcoming = nextDeadlines(data, now, 4, sel);
@@ -361,7 +368,7 @@ export default function App() {
         {tab === "timeline" && <Timeline data={data} now={now} school={school} sel={sel} phase={phase} />}
         {tab === "calendar" && <Calendar data={data} now={now} sel={sel} phase={phase} focusDate={focus.date} focusN={focus.n} />}
         {tab === "compare" && <Compare data={data} now={now} nearKin={nearKin} sel={sel} mine={mine} setMine={setMine} />}
-        {tab === "overview" && <Overview data={data} now={now} sel={sel} />}
+        {tab === "overview" && <Overview data={data} now={now} sel={sel} mine={mine} />}
         {tab === "matrix" && <><PrepPlanner data={data} nearKin={nearKin} sel={sel} go={go} /><Matrix data={data} nearKin={nearKin} sel={sel} /></>}
         {tab === "past" && <PastExams data={data} sel={sel} />}
         {tab === "after" && <After data={data} now={now} sel={sel} />}
