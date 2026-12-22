@@ -49,7 +49,7 @@ programs:
         exam_day: "2027-02-03"
         papers:
           - { name: 計算機組織, covers: [CO], weight_x: 1.0, period: "第一節 08:30–10:10" }
-          - { name: 工程數學（含常微分方程、傅立葉級數與積分、拉氏變換、線性代數）, covers: [], weight_x: 1.0, period: "第二節 11:00–12:40" }
+          - { name: 工程數學（含常微分方程、傅立葉級數與積分、拉氏變換、線性代數）, covers: [LA], weight_x: 1.0, period: "第二節 11:00–12:40" }
         scoring: 兩科成績相加
         papers_note: 工程數學範圍除了線性代數，還有常微分方程、傅立葉級數與積分、拉氏變換
         second_stage: 無

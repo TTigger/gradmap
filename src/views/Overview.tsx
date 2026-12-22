@@ -1,6 +1,6 @@
-import { Fragment } from "react";
-import type { Data, EventType, Group, Program, School, ScheduleEvent } from "../types";
-import { fmtDayW, fmtTime, toDate, weightLabel, type Sel } from "../lib";
+import { Fragment, useState } from "react";
+import type { Data, EventType, Group, HistoryRecord, Program, School, ScheduleEvent } from "../types";
+import { fmtDayW, fmtTime, fmtWhen, toDate, untilOf, weightLabel, srcLabel, TYPE_META, type Sel } from "../lib";
 
 /**
  * 大比較表：只收各校資工所本所（main）＋台大網媒所。
@@ -57,27 +57,39 @@ function linesOf(data: Data, sel: Sel): Line[] {
   return out.sort((a, b) => a.day.localeCompare(b.day) || +a.review - +b.review || a.school.short.localeCompare(b.school.short, "zh-Hant"));
 }
 
-const STEPS: { type: EventType; label: string; pick?: (e: ScheduleEvent) => boolean }[] = [
-  { type: "register", label: "報名截止" },
-  { type: "admit_card", label: "准考證列印" },
-  { type: "venue", label: "試場公告" },
-  { type: "exam", label: "考試" },
-  { type: "result", label: "放榜" },
-  { type: "score", label: "成績單" },
-  { type: "regrade", label: "複查截止" },
-  { type: "enroll", label: "報到／意願登記" },
-  { type: "waitlist", label: "遞補公告" },
+/** 全流程表的欄位。「報到／意願登記」收考生要自己辦的事（enroll，以及有截止時間的備取手續）；「遞補公告」只收學校的公告（沒有截止時間的 waitlist） */
+type Step = "register" | "admit_card" | "venue" | "exam" | "result" | "score" | "regrade" | "action" | "notice";
+const STEPS: { key: Step; label: string; cls: EventType }[] = [
+  { key: "register", label: "報名截止", cls: "register" },
+  { key: "admit_card", label: "准考證列印", cls: "admit_card" },
+  { key: "venue", label: "試場公告", cls: "venue" },
+  { key: "exam", label: "考試", cls: "exam" },
+  { key: "result", label: "放榜", cls: "result" },
+  { key: "score", label: "成績單", cls: "score" },
+  { key: "regrade", label: "複查截止", cls: "regrade" },
+  { key: "action", label: "報到／意願登記（自己辦）", cls: "enroll" },
+  { key: "notice", label: "遞補公告", cls: "waitlist" },
 ];
 
 const endOf = (e: ScheduleEvent) => e.end ?? e.start ?? "";
 const startOf = (e: ScheduleEvent) => e.start ?? e.end ?? "";
+/** 開放之後一直到考前都還能用的事件（准考證、試場公告）：只有開始日、沒有結束日時，開放後也不算「已過」 */
+const OPEN_TYPES: EventType[] = ["admit_card", "venue"];
+/** 已經過去了嗎？只有日期的事件要到當天結束才算過去 */
+function isPast(e: ScheduleEvent, now: Date): boolean {
+  if (OPEN_TYPES.includes(e.type) && !e.end) return false;
+  const t = endOf(e);
+  return !!t && untilOf(t) < now;
+}
+/** 已開放（准考證可以印、試場已公告） */
+const isOpenNow = (e: ScheduleEvent, now: Date) => OPEN_TYPES.includes(e.type) && !!e.start && toDate(e.start) <= now && !isPast(e, now);
 
 function Cell({ evs, now, type }: { evs: ScheduleEvent[]; now: Date; type: EventType }) {
   if (evs.length === 0) return <span className="hint">—</span>;
   return (
     <>
       {evs.map((e, i) => {
-        const past = toDate(endOf(e)) < now;
+        const past = isPast(e, now);
         // 報名只看截止；其他事件顯示起訖
         const s = type === "register" ? undefined : e.start;
         const en = type === "register" ? endOf(e) : e.end;
@@ -87,6 +99,7 @@ function Cell({ evs, now, type }: { evs: ScheduleEvent[]; now: Date; type: Event
             {s && <span className="ov-d">{fmtDayW(s)}{s.length > 10 && <small> {fmtTime(s)}</small>}{same && en!.length > 10 && <small>–{fmtTime(en!)}</small>}</span>}
             {en && !same && <span className="ov-d">{s ? "– " : ""}{fmtDayW(en)}{en.length > 10 && <small> {fmtTime(en)}</small>}</span>}
             {!s && !en && "—"}
+            {isOpenNow(e, now) && <span className="ov-open">已開放</span>}
             {evs.length > 1 && <span className="hint ov-lbl">{e.short ?? e.label.replace(/（.*?）/g, "").slice(0, 14)}</span>}
           </div>
         );
@@ -113,22 +126,48 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
   };
   const resultOf = (s: School) => evOf(s, "result")[0]?.start;
 
-  // 報到截止時，還沒放榜的學校（要先決定去留）
-  const beforeResults = (s: School) => {
+  // 報到截止時，還沒放榜的學校（要先決定去留）；同一天放榜但時間對不上的另外列
+  const beforeResults = (s: School): { later: string[]; sameDay: string[] } => {
     const en = evOf(s, "enroll")[0] ?? evOf(s, "waitlist")[0];
-    if (!en) return [];
-    const dl = endOf(en).slice(0, 10);
-    return schools
-      .filter((o) => o.school.id !== s.id)
-      .filter((o) => { const r = resultOf(o.school); return r && r.slice(0, 10) > dl; })
-      .map((o) => o.school.short);
+    const later: string[] = [], sameDay: string[] = [];
+    if (!en) return { later, sameDay };
+    const dl = endOf(en);
+    for (const o of schools) {
+      if (o.school.id === s.id) continue;
+      const r = resultOf(o.school);
+      if (!r) continue;
+      const rd = r.slice(0, 10), dd = dl.slice(0, 10);
+      if (rd > dd) later.push(o.school.short);
+      else if (rd === dd) {
+        const rt = fmtTime(r), dt = fmtTime(dl);
+        if (rt && dt) { if (rt >= dt) later.push(o.school.short); } // 都有時間：放榜不早於截止＝來不及
+        else if (!(rt && !dt)) sameDay.push(o.school.short); // 放榜沒寫時間：可能來不及
+      }
+    }
+    return { later, sameDay };
   };
+  // 「報到／意願登記」欄：enroll＋有截止時間的備取手續；「遞補公告」欄：沒有截止時間的 waitlist
+  const stepEvs = (l: Line, k: Step): ScheduleEvent[] => {
+    const s = l.school;
+    if (k === "exam") return l.review ? evOf(s, "exam") : examEvs(s);
+    if (k === "action") return [...evOf(s, "enroll"), ...evOf(s, "waitlist").filter((e) => e.end)].sort((a, b) => endOf(a).localeCompare(endOf(b)));
+    if (k === "notice") return evOf(s, "waitlist").filter((e) => !e.end);
+    return evOf(s, k);
+  };
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (id: string) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  const hist = (sid: string) => {
-    const h = data.history.find((x) => x.school === sid);
-    const m = h?.records.filter((r) => r.main && r.applicants).sort((a, b) => b.year - a.year)[0];
-    return m;
+  // 某一列在某學年度的官方報名人數：本所用 history 的 main 列；台大網媒所這類近親所用組別代碼對應（例：group "914"）
+  const histOf = (l: Line, year: number): HistoryRecord | undefined => {
+    const h = data.history.find((x) => x.school === l.school.id);
+    if (!h) return undefined;
+    const ok = (r: HistoryRecord) => r.year === year && r.applicants != null && h.sources[r.src.split(" ")[0]]?.grade === "A";
+    if (l.programs[0].p.kind === "main") return h.records.find((r) => r.main && ok(r));
+    const codes = l.programs.map(({ g }) => g.code).filter(Boolean) as string[];
+    return h.records.find((r) => ok(r) && !!r.group && codes.some((c) => r.group === c || r.group!.startsWith(c)));
   };
+  const histLabel = (r: HistoryRecord, shared: boolean) =>
+    `${r.year} 年${r.program && !/^資訊(工程|科學)學系$/.test(r.program) && !r.program.includes("近親所") ? `（${r.program}）` : ""}${shared ? "・全系各組合計" : ""}`;
 
   const anyEnglish = (l: Line) => l.programs.some(({ g }) => g.papers.some((x) => x.covers.includes("EN")));
 
@@ -197,26 +236,49 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
 
       <section className="card">
         <h3 className="ov-h">② 全流程：准考證 → 考試 → 放榜 → 報到</h3>
-        <p className="lead">依考試日排序。灰字是已經過去的日子；滑鼠停在日期上可看完整說明。報到欄的「⚠ 截止時未放榜」：這所學校的報到（或意願登記）截止時，那些學校還沒放榜，要先決定去留。</p>
+        <p className="lead">依考試日排序。灰字是已經過去的日子；准考證、試場公告開放後到考前都能查，標「已開放」。<b>點學校名稱</b>可展開每個日期的完整說明。報到欄的「⚠ 截止時未放榜」：這所學校的報到（或意願登記）截止時，那些學校還沒放榜，要先決定去留。</p>
         <div className="table-wrap">
           <table className="ov ov-flow freeze">
             <thead>
-              <tr><th>學校</th>{STEPS.map((s) => <th key={s.type}>{s.label}</th>)}</tr>
+              <tr><th>學校</th>{STEPS.map((s) => <th key={s.key}>{s.label}</th>)}</tr>
             </thead>
             <tbody>
               {schools.map((l) => {
                 const s = l.school;
                 const pending = beforeResults(s);
+                const isOpen = open.has(s.id);
                 return (
-                  <tr key={s.id}>
-                    <td className="who"><div className="school">{s.short}{l.review && <span className="badge warn">不考筆試</span>}</div></td>
-                    {STEPS.map((st) => (
-                      <td key={st.type} className={`ov-${st.type}`}>
-                        <Cell evs={st.type === "exam" && !l.review ? examEvs(s) : evOf(s, st.type)} now={now} type={st.type} />
-                        {st.type === "enroll" && pending.length > 0 && <div className="ov-warn" title="報到（或意願登記）截止時，這些學校還沒放榜">⚠ 截止時未放榜：{pending.join("、")}</div>}
+                  <Fragment key={s.id}>
+                    <tr className={isOpen ? "ov-open-row" : ""}>
+                      <td className="who">
+                        <button type="button" className="ov-toggle" aria-expanded={isOpen} aria-controls={`ovd-${s.id}`} onClick={() => toggle(s.id)}>
+                          <span className="school">{s.short}</span><span className="ov-caret" aria-hidden="true">{isOpen ? "▴" : "▾"}</span>
+                        </button>
+                        {l.review && <span className="badge warn">不考筆試</span>}
                       </td>
-                    ))}
-                  </tr>
+                      {STEPS.map((st) => (
+                        <td key={st.key} className={`ov-${st.cls}`}>
+                          <Cell evs={stepEvs(l, st.key)} now={now} type={st.cls} />
+                          {st.key === "action" && pending.later.length > 0 && <div className="ov-warn" title="報到（或意願登記）截止時，這些學校還沒放榜">⚠ 截止時未放榜：{pending.later.join("、")}</div>}
+                          {st.key === "action" && pending.sameDay.length > 0 && <div className="ov-warn" title="這些學校在報到（或意願登記）截止當天放榜，簡章沒寫放榜時間，可能來不及">⚠ 同日放榜，時間未定：{pending.sameDay.join("、")}</div>}
+                        </td>
+                      ))}
+                    </tr>
+                    {isOpen && (
+                      <tr className="ov-detail" id={`ovd-${s.id}`}>
+                        <td colSpan={STEPS.length + 1}>
+                          <ul>
+                            {[...s.schedule].filter((e) => e.type !== "payment" && e.type !== "upload").sort((a, b) => startOf(a).localeCompare(startOf(b))).map((e, i) => (
+                              <li key={i} className={isPast(e, now) ? "ov-past" : ""}>
+                                <span className="ov-dt">{fmtWhen(e)}</span>
+                                <span><b style={{ color: TYPE_META[e.type].color }}>{TYPE_META[e.type].label}</b> {e.label}{e.note && <span className="hint">（{e.note}）</span>}<span className="hint"> · 簡章 {srcLabel(e.src)}</span></span>
+                              </li>
+                            ))}
+                          </ul>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 );
               })}
             </tbody>
@@ -226,16 +288,16 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
 
       <section className="card">
         <h3 className="ov-h">③ 其他比較</h3>
-        <p className="lead">「去年報名人數」是官方公布的考試入學報名數，部分學校是整個聯招的合計（括號內註明範圍），只能粗略看競爭程度。</p>
+        <p className="lead">報名人數是各校官方公布的考試入學報名數（不含甄試）；116 學年度的數字各校陸續公布，還沒公布的標「尚未公布」。部分學校是整個聯招或全系的合計（括號內註明範圍），只能粗略看競爭程度。</p>
         <div className="table-wrap">
           <table className="ov ov3 freeze">
             <thead>
-              <tr><th>學校／系所組</th><th className="num">116 名額</th><th className="num">去年報名人數</th><th className="num">報名費</th><th>考英文</th><th>筆試張數</th><th>同分參酌（第一順位）</th><th>成績單</th></tr>
+              <tr><th>學校／系所組</th><th className="num">116 名額</th><th className="num">116 報名人數</th><th className="num">115 報名人數</th><th className="num">報名費</th><th>考英文</th><th>筆試張數</th><th>同分參酌（第一順位）</th><th>成績單</th></tr>
             </thead>
             <tbody>
               {lines.map((l) => {
                 const s = l.school;
-                const h = l.programs[0].p.kind === "main" ? hist(s.id) : undefined;
+                const h116 = histOf(l, 116), h115 = histOf(l, 115);
                 const shared = lines.filter((x) => x.school.id === s.id && x.programs[0].p.kind === "main").length > 1;
                 const quota = l.programs.reduce((n, { g }) => n + (g.quota.general ?? 0), 0);
                 const score = evOf(s, "score")[0];
@@ -244,7 +306,8 @@ export default function Overview({ data, now, sel }: { data: Data; now: Date; se
                   <tr key={l.programs.map((x) => x.g.id).join("+")}>
                     <td className="who"><div className="school">{s.short}</div>{l.programs.map(({ p, g }) => <div key={g.id} className="grp">{short(p, g)}</div>)}</td>
                     <td className="num"><b>{quota || "—"}</b></td>
-                    <td className="num">{h ? <><b>{h.applicants!.toLocaleString()}</b><div className="hint">{h.year} 年{h.program && !/^資訊(工程|科學)學系$/.test(h.program) ? `（${h.program}）` : ""}{shared ? "・全系各組合計" : ""}</div></> : <span className="hint">未公布</span>}</td>
+                    <td className="num">{h116 ? <><b>{h116.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h116, shared)}</div></> : <span className="hint">尚未公布</span>}</td>
+                    <td className="num">{h115 ? <><b>{h115.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h115, shared)}</div></> : <span className="hint">未公布</span>}</td>
                     <td className="num">{s.fee ? `$${s.fee.amount.toLocaleString()}` : "—"}</td>
                     <td>{l.review ? "—" : anyEnglish(l) ? <b>有</b> : "不考"}</td>
                     <td>{l.review ? <span className="hint">不考筆試</span> : `${g0.papers.length} 張`}</td>

@@ -2,7 +2,7 @@ import { useOverflowX } from "../useOverflowX";
 import { useLayoutEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import type { Data, School } from "../types";
-import { TYPE_META, fmtWhen, toDate, fmtDay, fmtDayW, fmtMD, phaseOk, changesAt, changeTip, type Phase, type Sel, srcLabel } from "../lib";
+import { TYPE_META, fmtWhen, toDate, fmtDay, fmtDayW, fmtMD, phaseOk, changesAt, changeTip, type Phase, type Sel, srcLabel, tw } from "../lib";
 
 const DAY = 86400000;
 
@@ -35,17 +35,18 @@ export default function Timeline({ data, now, school, sel, phase }: { data: Data
   // 範圍：最早的報名開始 → 最晚的報到，前後各留幾天
   const all = schools.flatMap((s) => s.schedule.flatMap((e) => [e.start, e.end].filter(Boolean) as string[]));
   const times = all.map((s) => +toDate(s));
-  const start = new Date(Math.min(...times, +now) - 5 * DAY);
-  start.setDate(1);
+  // 從最早那天所在月份的 1 號開始（台灣時間）
+  const s0 = tw(new Date(Math.min(...times, +now) - 5 * DAY));
+  const start = toDate(`${s0.y}-${String(s0.m).padStart(2, "0")}-01`);
   const endT = Math.max(...times.filter((t) => t < +start + 200 * DAY)) + 10 * DAY; // 7 月現場驗證這種遠期事件不撐開時間軸
   const span = endT - +start;
   const pos = (s: string) => ((+toDate(s) - +start) / span) * 100;
 
   const months: { label: string; left: number }[] = [];
-  const m = new Date(start);
-  while (+m < endT) {
-    months.push({ label: `${m.getMonth() + 1}月`, left: ((+m - +start) / span) * 100 });
-    m.setMonth(m.getMonth() + 1);
+  for (let y = s0.y, mo = s0.m; ; mo === 12 ? (y++, mo = 1) : mo++) {
+    const m = toDate(`${y}-${String(mo).padStart(2, "0")}-01`);
+    if (+m >= endT) break;
+    months.push({ label: `${mo}月`, left: ((+m - +start) / span) * 100 });
   }
   const todayLeft = ((+now - +start) / span) * 100;
 

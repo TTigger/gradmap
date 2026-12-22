@@ -723,3 +723,38 @@ td.num details.more .hint { text-align: left; }
   .ov-slots li { grid-template-columns: 1fr auto; }
   .ov-slots .ov-time { grid-column: 1 / -1; }
 }
+
+/* 大比較表：已開放標籤、點學校展開完整說明 */
+.ov-open { display: inline-block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--c-result); }
+.ov-toggle { display: inline-flex; align-items: baseline; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+.ov-toggle .school { color: var(--link); }
+.ov-caret { font-size: 11px; color: var(--text-3); }
+.ov-flow .who .badge { display: inline-block; margin-top: 2px; }
+.ov-detail td { background: var(--fill); font-size: 13px; padding-top: 8px; padding-bottom: 10px; }
+.ov-detail td:first-child { position: static; box-shadow: none; }
+.ov-detail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ov-detail li { display: grid; grid-template-columns: 210px 1fr; gap: 10px; }
+.ov-dt { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) {
+  /* 手機：學校欄縮窄，橫向滑動時留更多空間給日期 */
+  .ov-flow .who { min-width: 64px; max-width: 76px; padding-left: 6px; padding-right: 6px; }
+  .ov-flow .who .school { font-size: 14px; }
+  .ov-flow .who .badge { font-size: 10px; padding: 1px 4px; }
+  .ov-flow { min-width: 900px; }
+  .ov-detail td { position: sticky; left: 0; }
+  .ov-detail ul { max-width: calc(100vw - 96px); }
+  .ov-detail li { grid-template-columns: 1fr; gap: 0; padding-bottom: 4px; }
+}
+/* 列印：大比較表縮到紙張寬度內 */
+@media print {
+  .ov, .ov-flow { min-width: 0 !important; width: 100%; font-size: 10.5px; }
+  .ov th, .ov td { padding: 4px 3px; }
+  .ov .who { min-width: 0 !important; }
+  .ov-flow td { font-size: 10px; }
+  .ov-flow .ov-d { white-space: normal; }
+  .ov-slots li { grid-template-columns: 96px 1fr auto; gap: 4px; }
+  .ov-caret { display: none; }
+  .ov-toggle .school { color: inherit; }
+  .ov-warn, .ov-lbl { max-width: none; }
+}
+.cal-past > summary { cursor: pointer; padding: 10px 0; border-top: 1px solid var(--line); color: var(--link); font-size: 14px; }

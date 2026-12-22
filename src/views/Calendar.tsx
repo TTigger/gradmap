@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Data } from "../types";
-import { TYPE_META, fmtWhen, verifiedEvents, dayKey, fmtTime, phaseOk, changesAt, changeTip, type Phase, type Sel, srcLabel } from "../lib";
+import { TYPE_META, fmtWhen, verifiedEvents, dayKey, fmtTime, phaseOk, changesAt, changeTip, type Phase, type Sel, srcLabel, toDate, tw, twKey } from "../lib";
 
 interface Chip { key: string; focus: string; text: string; color: string; tip: string; strong: boolean; changed: boolean }
 
@@ -46,18 +46,19 @@ export default function Calendar({ data, now, sel, phase, focusDate, focusN }: P
 
   const [cursor, setCursor] = useState(() => {
     // 從「今天」與「第一筆事件」較晚的那個月開始
+    // 月份一律用台灣時間判斷（cursor 只拿來存「哪一年哪一月」）
     const first = [...byDay.keys()].sort()[0];
-    const base = first && new Date(first) > now ? new Date(first) : now;
-    const f = focusDate ? new Date(focusDate.slice(0, 10) + "T00:00:00+08:00") : null;
-    const b = f ?? base;
-    return new Date(b.getFullYear(), b.getMonth(), 1);
+    const base = first && toDate(first) > now ? toDate(first) : now;
+    const f = focusDate ? toDate(focusDate.slice(0, 10)) : null;
+    const b = tw(f ?? base);
+    return new Date(b.y, b.m - 1, 1);
   });
 
   // 從搜尋跳過來：切到那個月
   useEffect(() => {
     if (!focusDate) return;
-    const f = new Date(focusDate.slice(0, 10) + "T00:00:00+08:00");
-    setCursor(new Date(f.getFullYear(), f.getMonth(), 1));
+    const f = tw(toDate(focusDate.slice(0, 10)));
+    setCursor(new Date(f.y, f.m - 1, 1));
   }, [focusDate, focusN]);
 
   const y = cursor.getFullYear(), m = cursor.getMonth();
@@ -65,13 +66,26 @@ export default function Calendar({ data, now, sel, phase, focusDate, focusN }: P
   const days = new Date(y, m + 1, 0).getDate();
   const cells: (number | null)[] = [...Array(firstDow).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
   while (cells.length % 7) cells.push(null);
-  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const todayKey = twKey(now);
   const key = (d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
   // 本月清單（手機上格子太小時看這個）
   const monthList = [...byDay.entries()]
     .filter(([k]) => k.startsWith(`${y}-${String(m + 1).padStart(2, "0")}`))
     .sort(([a], [b]) => a.localeCompare(b));
+
+  const pastList = todayKey.startsWith(`${y}-${String(m + 1).padStart(2, "0")}`) ? monthList.filter(([k]) => k < todayKey) : [];
+  const restList = monthList.slice(pastList.length);
+  const dayRow = ([k, chips]: [string, Chip[]]) => (
+    <div key={k} className={`cal-list-day ${k < todayKey ? "past" : ""} ${k === todayKey ? "today" : ""}`}>
+      <b>{Number(k.slice(5, 7))}/{Number(k.slice(8, 10))}<small>（{"日一二三四五六"[tw(toDate(k)).dow]}）</small>{k === todayKey && <span className="cal-today">今天</span>}</b>
+      <div>
+        {chips.map((c) => (
+          <span key={c.key} data-focus={c.focus} className={`chip ${c.strong ? "strong" : ""} ${c.changed ? "changed" : ""}`} title={c.tip} style={{ ["--chip" as string]: c.color }}>{c.text}</span>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <section className="card">
@@ -99,16 +113,14 @@ export default function Calendar({ data, now, sel, phase, focusDate, focusN }: P
 
       <div className="cal-list">
         {monthList.length === 0 && <p className="empty">這個月沒有事件。</p>}
-        {monthList.map(([k, chips]) => (
-          <div key={k} className={`cal-list-day ${k < todayKey ? "past" : ""} ${k === todayKey ? "today" : ""}`}>
-            <b>{Number(k.slice(5, 7))}/{Number(k.slice(8, 10))}<small>（{"日一二三四五六"[new Date(k + "T00:00:00+08:00").getDay()]}）</small>{k === todayKey && <span className="cal-today">今天</span>}</b>
-            <div>
-              {chips.map((c) => (
-                <span key={c.key} data-focus={c.focus} className={`chip ${c.strong ? "strong" : ""} ${c.changed ? "changed" : ""}`} title={c.tip} style={{ ["--chip" as string]: c.color }}>{c.text}</span>
-              ))}
-            </div>
-          </div>
-        ))}
+        {/* 本月已經過去的日子先收起來，清單從今天附近開始（從搜尋跳到過去的日期時照常展開） */}
+        {pastList.length > 0 && (
+          <details className="cal-past" open={!!focusDate && dayKey(focusDate) < todayKey}>
+            <summary>本月已過去的 {pastList.length} 天</summary>
+            {pastList.map(dayRow)}
+          </details>
+        )}
+        {restList.map(dayRow)}
       </div>
     </section>
   );

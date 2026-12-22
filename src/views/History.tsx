@@ -5,7 +5,8 @@ import TrendChart from "./TrendChart";
 import { useCopyLink, linkVerb } from "../useCopyLink";
 
 const fmtN = (n?: number) => (n == null ? "—" : n.toLocaleString());
-const YEARS = [115, 114, 113];
+/** 收錄的學年度（新到舊）：至少 113–115，有新一年的官方數字就自動多一欄 */
+const yearsOf = (data: Data) => [...new Set([115, 114, 113, ...data.history.flatMap((h) => h.records.map((r) => r.year))])].sort((a, b) => b - a);
 
 function rate(r: HistoryRecord): number | null {
   if (!r.applicants || r.admitted == null) return null;
@@ -22,6 +23,7 @@ const METRICS = [["applicants", "報名"], ["admitted", "錄取"], ["min_score",
 
 export default function History({ data, sel, go }: { data: Data; sel: Sel; go: (id: string) => void }) {
   const [copied, copyLink] = useCopyLink("history");
+  const YEARS = yearsOf(data);
   const list = data.registry.filter((r) => sel(r.id));
   const histOf = (id: string) => data.history.find((h) => h.school === id);
   const withData = list.filter((r) => (histOf(r.id)?.records.length ?? 0) > 0);
@@ -30,7 +32,7 @@ export default function History({ data, sel, go }: { data: Data; sel: Sel; go: (
   return (
     <section className="card">
       <p className="lead">
-        113–115 學年度<b>考試入學</b>（不含甄試）的報名、錄取與最低錄取分數，只收各校官方公布的統計；新聞數字另外標成第三方。
+        {YEARS[YEARS.length - 1]}–{YEARS[0]} 學年度<b>考試入學</b>（不含甄試）的報名、錄取與最低錄取分數，只收各校官方公布的統計；新聞數字另外標成第三方。
         <b>錄取率＝正取人數 ÷ 報名人數</b>（不含備取遞補）。
       </p>
 

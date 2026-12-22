@@ -24,17 +24,28 @@ export function dayKey(s: string): string {
   return s.slice(0, 10);
 }
 
+/** Date → 台灣時間的年、月、日、星期。一律用台灣時間，不受瀏覽器時區影響（海外考生或時區設錯的裝置也不會差一天） */
+export function tw(d: Date): { y: number; m: number; d: number; dow: number } {
+  const t = new Date(d.getTime() + 8 * 3600000);
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), dow: t.getUTCDay() };
+}
+/** Date → 台灣時間的 "YYYY-MM-DD" */
+export function twKey(d: Date): string {
+  const p = tw(d);
+  return `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
+}
+
 const WEEK = "日一二三四五六";
 export function fmtDay(s: string, withWeek = true): string {
-  const d = toDate(s);
-  const md = `${d.getMonth() + 1}/${d.getDate()}`;
-  return withWeek ? `${md}（${WEEK[d.getDay()]}）` : md;
+  const p = tw(toDate(s));
+  const md = `${p.m}/${p.d}`;
+  return withWeek ? `${md}（${WEEK[p.dow]}）` : md;
 }
 
 /** 精簡版：11/10(一)，給空間有限的標籤用 */
 export function fmtDayW(s: string): string {
-  const d = toDate(s);
-  return `${d.getMonth() + 1}/${d.getDate()}(${WEEK[d.getDay()]})`;
+  const p = tw(toDate(s));
+  return `${p.m}/${p.d}(${WEEK[p.dow]})`;
 }
 
 export function fmtTime(s: string): string {
@@ -87,7 +98,7 @@ export function verifiedEvents(data: Data): FlatEvent[] {
 
 /** 每校下一個重要節點（開放報名 → 報名截止 → 考試），依時間排序 */
 /** 只有日期（沒有時間）的事件，整天都算「還沒過」：考試當天仍顯示「今天 考試」 */
-function untilOf(s: string): Date {
+export function untilOf(s: string): Date {
   return s.length <= 10 ? new Date(+toDate(s) + 86400000 - 1) : toDate(s);
 }
 
@@ -114,9 +125,9 @@ export function nextDeadlines(data: Data, now: Date, n = 4, sel: (id: string) =>
 }
 
 export function daysUntil(when: Date, now: Date): number {
-  const a = new Date(now); a.setHours(0, 0, 0, 0);
-  const b = new Date(when); b.setHours(0, 0, 0, 0);
-  return Math.round((+b - +a) / 86400000);
+  // 以台灣的日曆天計
+  const a = tw(now), b = tw(when);
+  return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000);
 }
 
 /** 報名狀態：報名期間內回傳距截止幾天（以日曆天計），截止後回傳 closed；還沒開始或沒有日期回傳 null */

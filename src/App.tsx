@@ -157,6 +157,8 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
+  // 大比較表的收錄範圍固定（本所＋台大網媒所、全流程），節點篩選和近親所開關對它沒有作用，在這頁先收起來
+  const fixedScope = tab === "overview";
   const upcoming = nextDeadlines(data, now, 4, sel);
   // 現在報名中的學校（依截止時間排序）
   const openNow = data.schools
@@ -327,18 +329,22 @@ export default function App() {
               return <option key={r.id} value={r.id}>{r.short}{!s ? "（未公告）" : s.status === "pending" ? `（${s.reference_year} 參考）` : ""}</option>;
             })}
           </select>
-          <select value={phase} onChange={(e) => setPhase(e.target.value as Phase)} aria-label="節點篩選" className={phase !== "all" ? "on" : ""}>
-            {Object.entries(PHASES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-          </select>
-          {(school !== "all" || phase !== "all") && (
+          {!fixedScope && (
+            <select value={phase} onChange={(e) => setPhase(e.target.value as Phase)} aria-label="節點篩選" className={phase !== "all" ? "on" : ""}>
+              {Object.entries(PHASES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            </select>
+          )}
+          {(school !== "all" || (!fixedScope && phase !== "all")) && (
             <button className="chipbtn on" onClick={() => { setSchool("all"); setPhase("all"); }} title="清除篩選">
-              {[schoolName, phase !== "all" && PHASES[phase].label].filter(Boolean).join("・")} <Icon name="close" />
+              {[schoolName, !fixedScope && phase !== "all" && PHASES[phase].label].filter(Boolean).join("・")} <Icon name="close" />
             </button>
           )}
-          <label className="toggle">
-            <input type="checkbox" role="switch" checked={nearKin} onChange={(e) => setNearKin(e.target.checked)} />
-            顯示近親所
-          </label>
+          {!fixedScope && (
+            <label className="toggle">
+              <input type="checkbox" role="switch" checked={nearKin} onChange={(e) => setNearKin(e.target.checked)} />
+              顯示近親所
+            </label>
+          )}
           <IcsMenu data={data} mine={mine} />
         </div>
       </div>
@@ -376,7 +382,7 @@ export default function App() {
         </p>
         <p>資料採 <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hant" target="_blank" rel="noreferrer">CC BY-NC 4.0</a> 授權：非商業使用請標示出處「GradMap」，商業使用須事先同意。</p>
         <p>本站使用 Vercel 匿名流量統計（不使用 cookie、不追蹤個人），只用來了解網站使用情況、各分頁的瀏覽次數與頁面載入速度。{analyticsOff && "（這台裝置已設定不計入統計）"}</p>
-        <p>資料建置：{new Date(data.generated).toLocaleString("zh-TW", { hour12: false })}</p>
+        <p>資料建置：{new Date(data.generated).toLocaleString("zh-TW", { hour12: false, timeZone: "Asia/Taipei" })}</p>
       </footer>
     </div>
     </>

@@ -102,6 +102,17 @@ async function main() {
   await send("Emulation.clearDeviceMetricsOverride");
   console.log(`${wide.length ? "FAIL" : "OK  "} 手機寬 ${NARROW}：${wide.length ? "比螢幕寬 " + wide.join("、") : `${TABS.length} 個分頁和報名截止潮的首頁都沒有左右溢出`}`);
   if (wide.length) failed.push(`寬 ${NARROW}`);
+  // 海外時區（美西 UTC−8）：日期一律以台灣時間顯示，不能差一天（例：清大筆試 1/26 是星期二）
+  {
+    await send("Emulation.setTimezoneOverride", { timezoneId: "America/Los_Angeles" });
+    await send("Page.navigate", { url: `http://localhost:${PORT}/?smoke=${Date.now()}#overview` });
+    await sleep(900);
+    const txt = (await send("Runtime.evaluate", { expression: "document.querySelector('.ov1')?.innerText ?? ''", returnByValue: true })).result?.result?.value ?? "";
+    await send("Emulation.setTimezoneOverride", { timezoneId: "" });
+    const ok = txt.includes("1/26(二)") && !txt.includes("1/25(一)");
+    console.log(`${ok ? "OK  " : "FAIL"} 美西時區：大比較表日期${ok ? "仍是台灣日期" : "差了一天"}`);
+    if (!ok) failed.push("時區");
+  }
   ws.close();
   if (failed.length) { console.error(`網頁測試失敗：${failed.join(", ")}`); return 1; }
   console.log("網頁測試通過");

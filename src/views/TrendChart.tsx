@@ -4,7 +4,6 @@ import type { Sel } from "../lib";
 
 // 顏色跟著學校走（不因篩選改變）；順序依 dataviz 參考色盤，已驗證色盲可辨
 const SLOT: Record<string, number> = { ntu: 1, ntnu: 2, nccu: 3, nchu: 4, nycu: 5, ncku: 6, ccu: 7 };
-const YEARS = [113, 114, 115];
 
 interface Pt { year: number; v: number; grade: "A" | "B"; label: string; note?: string }
 interface Series { id: string; short: string; slot: number; pts: Pt[] }
@@ -39,6 +38,8 @@ export default function TrendChart({ data, sel }: { data: Data; sel: Sel }) {
     .filter((s) => s.pts.length)
     .sort((a, b) => a.slot - b.slot);
   if (!series.length) return null;
+  // 收錄的學年度（舊到新）：至少 113–115，有新一年的官方數字就延伸
+  const YEARS = [...new Set([113, 114, 115, ...series.flatMap((s) => s.pts.map((p) => p.year))])].sort((a, b) => a - b);
 
   const H = W < 480 ? 240 : 260, L = 40, R = W < 480 ? 104 : 132, T = 14, B = 30;
   const max = Math.max(...series.flatMap((s) => s.pts.map((p) => p.v)));
@@ -68,7 +69,7 @@ export default function TrendChart({ data, sel }: { data: Data; sel: Sel }) {
         </span>
       </figcaption>
       <div className="trend-box" ref={box}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="各校資工所 113–115 學年度考試入學報名人數折線圖，詳細數字見下方表格">
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`各校資工所 ${YEARS[0]}–${endYear} 學年度考試入學報名人數折線圖，詳細數字見下方表格`}>
           {ticks.map((t) => (
             <g key={t}>
               <line x1={L} x2={W - R + 8} y1={y(t)} y2={y(t)} className="grid" />
@@ -121,6 +122,7 @@ export default function TrendChart({ data, sel }: { data: Data; sel: Sel }) {
         <li>台大 113 是資工系單獨招生；114 起資工與 AI 碩士班聯招，報名數含 AI。</li>
         <li>台師大 113 公布的是「資審合格人數」，114 起是報考人數。</li>
         <li>中興、中正以系為單位（甲乙組合計）；陽明交大是資訊聯招合計（含多個所）；成大 115 只有新聞數字。</li>
+        {endYear > 115 && labels.length < series.length && <li>{endYear} 學年度目前只有{labels.map((l) => l.s.short).join("、")}公布報名人數，其他學校公布後補上。</li>}
       </ul>
     </figure>
   );
