@@ -168,14 +168,18 @@ export default function Overview({ data, now, sel, mine = [] }: { data: Data; no
   const histOf = (l: Line, year: number): HistoryRecord | undefined => {
     const h = data.history.find((x) => x.school === l.school.id);
     if (!h) return undefined;
-    const ok = (r: HistoryRecord) => r.year === year && r.applicants != null && h.sources[r.src.split(" ")[0]]?.grade === "A";
-    if (l.programs[0].p.kind === "main") return h.records.find((r) => r.main && ok(r));
+    // 先找官方（A）；沒有官方數字時才用新聞數字（B），畫面上會標明
+    const okG = (g: string) => (r: HistoryRecord) => r.year === year && r.applicants != null && h.sources[r.src.split(" ")[0]]?.grade === g;
     const codes = l.programs.map(({ g }) => g.code).filter(Boolean) as string[];
-    return h.records.find((r) => ok(r) && !!r.group && codes.some((c) => r.group === c || r.group!.startsWith(c)));
+    const pick = (ok: (r: HistoryRecord) => boolean) => l.programs[0].p.kind === "main"
+      ? h.records.find((r) => r.main && ok(r))
+      : h.records.find((r) => ok(r) && !!r.group && codes.some((c) => r.group === c || r.group!.startsWith(c)));
+    return pick(okG("A")) ?? pick(okG("B"));
   };
+  const isNews = (l: Line, r: HistoryRecord) => data.history.find((x) => x.school === l.school.id)?.sources[r.src.split(" ")[0]]?.grade !== "A";
   // 報名人數 ÷ 名額：只在範圍對得上時算（聯招合計就除以整個聯招的名額；全系各組合計的不算）
   const ratioOf = (l: Line, r: HistoryRecord, shared: boolean): { v: number; note: string } | null => {
-    if (!r.applicants) return null;
+    if (!r.applicants || isNews(l, r)) return null;
     const s = l.school, j = s.joint_admission?.name.replace(/（.*$/, "");
     if (j && r.program.startsWith(j)) {
       const gs = s.programs.filter((p) => p.name.startsWith(j)).flatMap((p) => p.groups);
@@ -309,7 +313,7 @@ export default function Overview({ data, now, sel, mine = [] }: { data: Data; no
 
       <section className="card">
         <h3 className="ov-h">③ 其他比較</h3>
-        <p className="lead">報名人數是各校官方公布的考試入學報名數（不含甄試）；116 學年度的數字各校陸續公布，還沒公布的標「尚未公布」。部分學校是整個聯招或全系的合計（括號內註明範圍），只能粗略看競爭程度。</p>
+        <p className="lead">報名人數是各校官方公布的考試入學報名數（不含甄試）；官方沒公布、只有新聞報導的會標「新聞數字」；116 學年度的數字各校陸續公布，還沒公布的標「尚未公布」。部分學校是整個聯招或全系的合計（括號內註明範圍），只能粗略看競爭程度。</p>
         <div className="table-wrap">
           <table className="ov ov3 freeze">
             <thead>
@@ -327,8 +331,8 @@ export default function Overview({ data, now, sel, mine = [] }: { data: Data; no
                   <tr key={l.programs.map((x) => x.g.id).join("+")}>
                     <td className="who"><div className="school">{s.short}</div>{l.programs.map(({ p, g }) => <div key={g.id} className="grp">{short(p, g)}</div>)}</td>
                     <td className="num"><b>{quota || "—"}</b></td>
-                    <td className="num">{h116 ? <><b>{h116.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h116, shared)}</div>{(() => { const rt = ratioOf(l, h116, shared); return rt && <div className="ov-ratio" title={`報名人數 ÷ ${rt.note}`}>約 {rt.v.toFixed(1)} 人搶 1 名<span className="hint">（{rt.note}）</span></div>; })()}</> : <span className="hint">尚未公布</span>}</td>
-                    <td className="num">{h115 ? <><b>{h115.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h115, shared)}</div></> : <span className="hint">未公布</span>}</td>
+                    <td className="num">{h116 ? <><b>{h116.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h116, shared)}{isNews(l, h116) && "・新聞數字，非官方統計"}</div>{(() => { const rt = ratioOf(l, h116, shared); return rt && <div className="ov-ratio" title={`報名人數 ÷ ${rt.note}`}>約 {rt.v.toFixed(1)} 人搶 1 名<span className="hint">（{rt.note}）</span></div>; })()}</> : <span className="hint">尚未公布</span>}</td>
+                    <td className="num">{h115 ? <><b>{h115.applicants!.toLocaleString()}</b><div className="hint">{histLabel(h115, shared)}{isNews(l, h115) && "・新聞數字，非官方統計"}</div></> : <span className="hint">未公布</span>}</td>
                     <td className="num">{s.fee ? `$${s.fee.amount.toLocaleString()}` : "—"}</td>
                     <td>{l.review ? "—" : anyEnglish(l) ? <b>有</b> : "不考"}</td>
                     <td>{l.review ? <span className="hint">不考筆試</span> : `${g0.papers.length} 張`}</td>
