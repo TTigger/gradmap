@@ -3,7 +3,11 @@ sources:
   r113: { title: 113學年度碩士班招生各系所報名人數統計表, url: "https://exams.ccu.edu.tw/var/file/32/1032/img/1131/signup_no_gs113.pdf", grade: A, checked: "2026-11-08" }
   r114: { title: 114學年度碩士班招生報名人數一覽表, url: "https://exams.ccu.edu.tw/var/file/32/1032/img/1131/signup_no_gs114.pdf", grade: A, checked: "2026-11-08" }
   r115: { title: 115學年度碩士班招生報名人數一覽表, url: "https://exams.ccu.edu.tw/var/file/32/1032/img/1131/signup_no_gs115.pdf", grade: A, checked: "2026-11-08" }
+  r116: { title: 116學年度碩士班招生報名人數一覽表, url: "https://exams.ccu.edu.tw/var/file/32/1032/img/1131/signup_no_gs116.pdf", grade: A, checked: "2026-12-27" }
 records:
+  - { main: true, year: 116, program: 資訊工程學系, applicants: 617, src: r116 p1, note: 嘉義考區 251、臺北考區 366 }
+  - { year: 116, program: 電機工程學系（近親所）, group: 計算機工程組, applicants: 332, src: r116 p1 }
+  - { year: 116, program: 電機工程學系（近親所）, group: 信號與智慧計算組, applicants: 399, src: r116 p1 }
   - { main: true, year: 115, program: 資訊工程學系, applicants: 1461, src: r115 p1, note: 嘉義、臺北兩考區合計，含在職生 1 人 }
   - { year: 115, program: 電機工程學系（近親所）, group: 計算機工程組, applicants: 244, src: r115 p1 }
   - { year: 115, program: 電機工程學系（近親所）, group: 信號與智慧計算組, applicants: 296, src: r115 p1 }

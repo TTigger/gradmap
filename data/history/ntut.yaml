@@ -2,6 +2,6 @@ school: ntut
 sources: {}
 records: []
 # published：給使用者看的一句話（官方公開了什麼）；todo：給排程查核看的待辦，不會出現在網站上
-published: 目前沒有找到官方公開的碩士班考試統計。
+published: 北科大招生網站每年公布碩士班考試的名額、報名人數、錄取率與正備取報到情形，數字整理中。
 todo:
-  - 找官方「碩士班考試 報名人數統計」或「錄取統計」：113–115 報名人數、名額、錄取人數、備取人數、最低錄取分數。位置提示見 data/registry.yaml 的 watch。
+  - 115/12/27 找到官方統計（Excel 舊格式 .xls）：https://graduate.ntut.edu.tw/p/406-1135-138976,r2846.php?Lang=zh-tw 下方「<年>學年度研究所碩士班招生名額、報名人數、錄取率及正備取報到情形等」，已存 sources/history/ntut/113–115-stats.xls。排程沒有可以讀 .xls 的工具，數字還沒收；需要人用 Excel／Numbers 打開，取資工系、人工智慧科技學程、資訊安全學程的名額、報名、錄取，補進 records（115 檔 /var/file/135/1135/img/4122/468153513.xls、114 檔 192387284.xls、113 檔 131203967.xls）。

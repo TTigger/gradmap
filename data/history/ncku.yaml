@@ -1,11 +1,21 @@
 school: ncku
 sources:
-  n115: { title: 成大碩招近1.8萬人冠全國！AI、半導體新興領域熱度爆表（1111 產經新聞網）, url: "https://www.1111.com.tw/news/jobns/163866", grade: B, checked: "2026-11-01" }
+  r116: { label: 報名人數統計表, title: 國立成功大學116學年度碩士班報名資格通過人數統計表, url: "https://adms-acad.ncku.edu.tw/var/file/44/1044/img/4427/502989695.html", grade: A, checked: "2026-12-27" }
+  r115: { label: 報名人數統計表, title: 國立成功大學115學年度碩士班報名資格通過人數統計表, url: "https://adms-acad.ncku.edu.tw/var/file/44/1044/img/4427/645000869.html", grade: A, checked: "2026-12-27" }
+  r114: { label: 報名人數統計表, title: 國立成功大學114學年度碩士班報名資格通過人數統計表, url: "https://adms-acad.ncku.edu.tw/var/file/44/1044/img/4427/209487450.html", grade: A, checked: "2026-12-27" }
+  r113: { label: 報名人數統計表, title: 國立成功大學113學年度碩士班報名資格通過人數統計表, url: "https://adms-acad.ncku.edu.tw/var/file/44/1044/img/4427/174870174.html", grade: A, checked: "2026-12-27" }
+# 官方表是網頁（沒有頁碼），數字是「報名資格通過人數」，分台南、台北考區；這裡取「小計」
 records:
-  - { main: true, year: 115, program: 資訊聯招（資工系＋人工智慧科技碩士學位學程）, applicants: 1956, src: n115, note: 新聞稿數字，非官方統計表 }
+  - { main: true, year: 116, program: 資訊工程學系, group: "690", applicants: 1610, src: r116, note: 報名資格通過人數；台南考區 443、台北考區 1167。116 起資工系單獨招生，115 以前是資訊聯招合計，跨年比較要注意 }
+  - { year: 116, program: 人工智慧科技碩士學位學程（近親所，不考筆試）, group: "070", applicants: 162, src: r116, note: 報名資格通過人數 }
+  - { year: 116, program: 智慧資訊安全碩士學位學程（近親所）, group: "140", applicants: 37, src: r116, note: 報名資格通過人數 }
+  - { main: true, year: 115, program: 資訊聯招（資工系＋人工智慧科技碩士學位學程）, applicants: 1956, src: r115, note: 報名資格通過人數；台南考區 647、台北考區 1309 }
+  - { year: 115, program: 智慧資訊安全碩士學位學程（近親所）, group: "140", applicants: 37, src: r115, note: 報名資格通過人數 }
+  - { main: true, year: 114, program: 資訊聯招, group: 合計, applicants: 2362, src: r114, note: 報名資格通過人數；台南考區 776、台北考區 1586 }
+  - { year: 114, program: 智慧資訊安全碩士學位學程（近親所）, group: "140", applicants: 30, src: r114, note: 報名資格通過人數 }
+  - { main: true, year: 113, program: 資訊聯招, group: 合計, applicants: 1463, src: r113, note: 報名資格通過人數；台南考區 608、台北考區 855 }
+  - { year: 113, program: 智慧資訊安全碩士學位學程（近親所）, group: "140", applicants: 22, src: r113, note: 報名資格通過人數 }
 # published：給使用者看的一句話（官方公開了什麼）；todo：給排程查核看的待辦，不會出現在網站上
-published: 目前只找到新聞稿的數字（第三方），還沒找到成大官方的統計表。
+published: 成大每年公布各系所組的「報名資格通過人數統計表」（分台南、台北考區）；115 以前資訊聯招只列合計。沒有找到錄取人數與分數統計。
 todo:
-  - 官方報名人數統計表 113–115（招生組網頁由 JavaScript 載入，要用瀏覽器找）
-  - 名額、錄取人數、最低錄取分數
-
+  - 113–115 名額可從當年簡章補（招生組「碩士班(含在職專班)」頁各年度列都有簡章 PDF）；錄取人數、最低錄取分數未找到

@@ -1,7 +1,24 @@
 school: nthu
-sources: {}
-records: []
+sources:
+  r116: { label: 報名人數統計表, title: 國立清華大學116學年度碩士班考試核定報名人數統計表, url: "https://adms.site.nthu.edu.tw/p/406-1207-320586,r1259.php?Lang=zh-tw", grade: A, checked: "2026-12-27" }
+  r115: { label: 報名人數統計表, title: 國立清華大學115學年度碩士班考試核定報名人數統計表, url: "https://adms.site.nthu.edu.tw/p/406-1207-300567,r1259.php?Lang=zh-tw", grade: A, checked: "2026-12-27" }
+  r114: { label: 報名人數統計表, title: 國立清華大學114學年度碩士班考試核定報名人數統計表, url: "https://adms.site.nthu.edu.tw/p/406-1207-279932,r1259.php?Lang=zh-tw", grade: A, checked: "2026-12-27" }
+  r113: { label: 報名人數統計表, title: 國立清華大學113學年度碩士班考試核定報名人數統計表, url: "https://adms.site.nthu.edu.tw/p/406-1207-259594,r1259.php?Lang=zh-tw", grade: A, checked: "2026-12-27" }
+# 取官方表「小計」欄（一般生＋在職生）；group 是當年表上的系所代碼，113 年度的代碼和後來不同
+records:
+  - { main: true, year: 116, program: 資訊工程學系, group: "0524", applicants: 1492, src: r116 p1, note: 一般生 1490、在職生 2 }
+  - { year: 116, program: 資訊系統與應用研究所（近親所）, group: "0525", applicants: 458, src: r116 p1, note: 一般生 456、在職生 2 }
+  - { year: 116, program: 資訊安全研究所（近親所，不考筆試）, group: "0526", applicants: 132, src: r116 p1 }
+  - { main: true, year: 115, program: 資訊工程學系, group: "0524", applicants: 2011, src: r115 p1, note: 一般生 2008、在職生 3 }
+  - { year: 115, program: 資訊系統與應用研究所（近親所）, group: "0525", applicants: 470, src: r115 p1, note: 一般生 464、在職生 6 }
+  - { year: 115, program: 資訊安全研究所（近親所）, group: "0526", applicants: 102, src: r115 p1 }
+  - { main: true, year: 114, program: 資訊工程學系, group: "0524", applicants: 1109, src: r114 p1, note: 一般生 1106、在職生 3 }
+  - { year: 114, program: 資訊系統與應用研究所（近親所）, group: "0525", applicants: 474, src: r114 p1, note: 一般生 470、在職生 4 }
+  - { year: 114, program: 資訊安全研究所（近親所）, group: "0526", applicants: 46, src: r114 p1 }
+  - { main: true, year: 113, program: 資訊工程學系, group: "0522", applicants: 1400, src: r113 p1, note: 一般生 1398、在職生 2 }
+  - { year: 113, program: 資訊系統與應用研究所（近親所）, group: "0523", applicants: 613, src: r113 p1, note: 一般生 612、在職生 1 }
+  - { year: 113, program: 資訊安全研究所（近親所）, group: "0524", applicants: 33, src: r113 p1, note: 一般生 29、在職生 4 }
 # published：給使用者看的一句話（官方公開了什麼）；todo：給排程查核看的待辦，不會出現在網站上
-published: 目前沒有找到官方公開的碩士班考試統計。
+published: 清大每年公布各系所組的碩士班考試報名人數；沒有找到錄取人數與分數統計。
 todo:
-  - 找官方「碩士班考試 報名人數統計」或「錄取統計」：113–115 報名人數、名額、錄取人數、備取人數、最低錄取分數。位置提示見 data/registry.yaml 的 watch。
+  - 113–115 名額、錄取人數、備取人數、最低錄取分數（「碩考_最新公告」只有報名人數和各次備取遞補名單）。
